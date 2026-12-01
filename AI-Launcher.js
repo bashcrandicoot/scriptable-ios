@@ -1,8 +1,8 @@
-// Medium Scriptable widget: "Agent Hub" title with a green online dot,
-// and six app icons in two rows of three.
+// Scriptable widget (small, medium, large): "Agent Hub" title with a green
+// online dot, and six app launchers on wide tiles filling two rows of three.
 // Run once inside Scriptable to download the official App Store icons.
-// Each icon opens its app directly via URL scheme.
-// If an app's url is "", that icon falls back to its Shortcut.
+// Each tile opens its app directly via URL scheme.
+// If an app's url is "", that tile falls back to its Shortcut.
 
 const apps = [
   { name: "Grok Bot", url: "grokbot://",      shortcut: "Open Grok Bot", id: 6794501026, fallback: "bolt.fill" },
@@ -14,10 +14,60 @@ const apps = [
 ];
 
 const PER_ROW = 3;
+const ROWS = Math.ceil(apps.length / PER_ROW);
 
-const TILE = 44;
-const RADIUS = 11;
-const SYMBOL = 21;
+const WIDGET_SIZES = {
+  "430x932": { small: [170, 170], medium: [364, 170], large: [364, 382] },
+  "428x926": { small: [170, 170], medium: [364, 170], large: [364, 382] },
+  "414x896": { small: [169, 169], medium: [360, 169], large: [360, 376] },
+  "414x736": { small: [159, 159], medium: [348, 159], large: [348, 357] },
+  "393x852": { small: [158, 158], medium: [338, 158], large: [338, 354] },
+  "390x844": { small: [158, 158], medium: [338, 158], large: [338, 354] },
+  "375x812": { small: [155, 155], medium: [329, 155], large: [329, 345] },
+  "375x667": { small: [148, 148], medium: [321, 148], large: [321, 324] },
+  "360x780": { small: [146, 146], medium: [312, 146], large: [312, 327] },
+  "320x568": { small: [141, 141], medium: [291, 141], large: [291, 299] },
+};
+
+function getWidgetSize(family) {
+  const screen = Device.screenSize();
+  const shortSide = Math.round(Math.min(screen.width, screen.height));
+  const longSide = Math.round(Math.max(screen.width, screen.height));
+  const key = `${shortSide}x${longSide}`;
+  const table = WIDGET_SIZES[key];
+  if (table?.[family]) return { width: table[family][0], height: table[family][1] };
+
+  const base = WIDGET_SIZES["390x844"][family] || WIDGET_SIZES["390x844"].medium;
+  const scale = shortSide > 0 ? shortSide / 390 : 1;
+  return {
+    width: Math.round(base[0] * scale),
+    height: Math.round(base[1] * scale),
+  };
+}
+
+const family = ["small", "medium", "large"].includes(config.widgetFamily)
+  ? config.widgetFamily
+  : "medium";
+const widgetSize = getWidgetSize(family);
+
+const isSmall = family === "small";
+const PAD = isSmall ? 8 : 12;
+const GAP = isSmall ? 6 : 8;
+const HEADER_HEIGHT = 18;
+const HEADER_GAP = isSmall ? 6 : 8;
+
+const contentW = widgetSize.width - PAD * 2;
+const contentH = widgetSize.height - PAD * 2;
+const gridH = contentH - HEADER_HEIGHT - HEADER_GAP;
+const tileW = Math.max(1, Math.floor((contentW - GAP * (PER_ROW - 1)) / PER_ROW));
+const tileH = Math.max(1, Math.floor((gridH - GAP * (ROWS - 1)) / ROWS));
+const leftoverW = Math.max(0, contentW - (tileW * PER_ROW + GAP * (PER_ROW - 1)));
+const leftoverH = Math.max(0, gridH - (tileH * ROWS + GAP * (ROWS - 1)));
+const tileRadius = Math.min(12, tileH / 2);
+
+const iconSize = Math.round(Math.min(tileW, tileH) * 0.78);
+const iconRadius = Math.round(iconSize * 0.225);
+const symbolSize = Math.round(iconSize * 0.55);
 
 function tapURL(app) {
   if (app.url) return app.url;
@@ -72,7 +122,8 @@ async function loadIcon(app) {
 }
 
 const widget = new ListWidget();
-widget.setPadding(8, 8, 8, 8);
+widget.setPadding(PAD, PAD, PAD, PAD);
+
 
 const background = new LinearGradient();
 background.colors = [new Color("1B1A20"), new Color("0A0A0D")];
@@ -85,9 +136,9 @@ const icons = await Promise.all(apps.map(loadIcon));
 
 // Title row: green "online" dot + Agent Hub
 const header = widget.addStack();
+header.size = new Size(contentW, HEADER_HEIGHT);
 header.layoutHorizontally();
 header.centerAlignContent();
-header.setPadding(0, 8, 0, 8);
 
 const glow = header.addStack();
 glow.size = new Size(12, 12);
@@ -111,43 +162,47 @@ title.lineLimit = 1;
 
 header.addSpacer();
 
-widget.addSpacer();
+widget.addSpacer(HEADER_GAP);
 
-// Icons: two rows of three, spread evenly
-for (let r = 0; r * PER_ROW < apps.length; r++) {
-  if (r > 0) widget.addSpacer(8);
+// Icons: two rows of three wide tiles filling the remaining space
+for (let r = 0; r < ROWS; r++) {
+  if (r > 0) widget.addSpacer(GAP);
+  const rowH = tileH + (r < leftoverH ? 1 : 0);
   const row = widget.addStack();
+  row.size = new Size(contentW, rowH);
   row.layoutHorizontally();
   row.centerAlignContent();
-  row.addSpacer();
 
   apps.slice(r * PER_ROW, r * PER_ROW + PER_ROW).forEach((app, i) => {
+    if (i > 0) row.addSpacer(GAP);
+    const colW = tileW + (i < leftoverW ? 1 : 0);
     const index = r * PER_ROW + i;
     const tile = row.addStack();
-    tile.size = new Size(TILE, TILE);
-    tile.cornerRadius = RADIUS;
+    tile.size = new Size(colW, rowH);
+    tile.cornerRadius = tileRadius;
     tile.backgroundColor = new Color("24232A");
     tile.setPadding(0, 0, 0, 0);
+    tile.layoutHorizontally();
     tile.centerAlignContent();
     tile.url = tapURL(app);
 
     const icon = icons[index];
-    if (!icon) tile.addSpacer();
+    tile.addSpacer();
 
     const image = tile.addImage(icon || SFSymbol.named(app.fallback).image);
-    image.imageSize = icon ? new Size(TILE, TILE) : new Size(SYMBOL, SYMBOL);
-    image.cornerRadius = RADIUS;
+    image.imageSize = icon ? new Size(iconSize, iconSize) : new Size(symbolSize, symbolSize);
+    image.applyFittingContentMode();
+    image.centerAlignImage();
 
-    if (!icon) {
+    if (icon) {
+      image.cornerRadius = iconRadius;
+    } else {
       image.tintColor = new Color("F2F0F6");
-      tile.addSpacer();
     }
 
-    row.addSpacer();
+    tile.addSpacer();
   });
 }
-
-widget.addSpacer();
 
 Script.setWidget(widget);
 if (config.runsInApp) await widget.presentMedium();
