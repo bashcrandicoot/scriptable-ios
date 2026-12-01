@@ -1,5 +1,5 @@
 // Medium Scriptable widget: "Agent Hub" title with a green online dot,
-// and six app icons in one row.
+// and six app icons in two rows of three.
 // Run once inside Scriptable to download the official App Store icons.
 // Each icon opens its app directly via URL scheme.
 // If an app's url is "", that icon falls back to its Shortcut.
@@ -13,9 +13,11 @@ const apps = [
   { name: "OpenBot.run", url: "openbot://", shortcut: "Open OpenBot", id: 6807024266, fallback: "cpu.fill" },
 ];
 
-const TILE = 36;
-const RADIUS = 9;
-const SYMBOL = 17;
+const PER_ROW = 3;
+
+const TILE = 44;
+const RADIUS = 11;
+const SYMBOL = 21;
 
 function tapURL(app) {
   if (app.url) return app.url;
@@ -70,7 +72,7 @@ async function loadIcon(app) {
 }
 
 const widget = new ListWidget();
-widget.setPadding(12, 8, 12, 8);
+widget.setPadding(8, 8, 8, 8);
 
 const background = new LinearGradient();
 background.colors = [new Color("1B1A20"), new Color("0A0A0D")];
@@ -111,34 +113,39 @@ header.addSpacer();
 
 widget.addSpacer();
 
-const row = widget.addStack();
-row.layoutHorizontally();
-row.centerAlignContent();
-row.addSpacer();
-
-apps.forEach((app, index) => {
-  const tile = row.addStack();
-  tile.size = new Size(TILE, TILE);
-  tile.cornerRadius = RADIUS;
-  tile.backgroundColor = new Color("24232A");
-  tile.setPadding(0, 0, 0, 0);
-  tile.centerAlignContent();
-  tile.url = tapURL(app);
-
-  const icon = icons[index];
-  if (!icon) tile.addSpacer();
-
-  const image = tile.addImage(icon || SFSymbol.named(app.fallback).image);
-  image.imageSize = icon ? new Size(TILE, TILE) : new Size(SYMBOL, SYMBOL);
-  image.cornerRadius = RADIUS;
-
-  if (!icon) {
-    image.tintColor = new Color("F2F0F6");
-    tile.addSpacer();
-  }
-
+// Icons: two rows of three, spread evenly
+for (let r = 0; r * PER_ROW < apps.length; r++) {
+  if (r > 0) widget.addSpacer(8);
+  const row = widget.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
   row.addSpacer();
-});
+
+  apps.slice(r * PER_ROW, r * PER_ROW + PER_ROW).forEach((app, i) => {
+    const index = r * PER_ROW + i;
+    const tile = row.addStack();
+    tile.size = new Size(TILE, TILE);
+    tile.cornerRadius = RADIUS;
+    tile.backgroundColor = new Color("24232A");
+    tile.setPadding(0, 0, 0, 0);
+    tile.centerAlignContent();
+    tile.url = tapURL(app);
+
+    const icon = icons[index];
+    if (!icon) tile.addSpacer();
+
+    const image = tile.addImage(icon || SFSymbol.named(app.fallback).image);
+    image.imageSize = icon ? new Size(TILE, TILE) : new Size(SYMBOL, SYMBOL);
+    image.cornerRadius = RADIUS;
+
+    if (!icon) {
+      image.tintColor = new Color("F2F0F6");
+      tile.addSpacer();
+    }
+
+    row.addSpacer();
+  });
+}
 
 widget.addSpacer();
 
