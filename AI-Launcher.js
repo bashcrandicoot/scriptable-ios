@@ -1,5 +1,5 @@
 // Medium Scriptable widget: "Agent Hub" title with a green online dot,
-// and five app icons in one row.
+// and six app icons in one row.
 // Run once inside Scriptable to download the official App Store icons.
 // Each icon opens its app directly via URL scheme.
 // If an app's url is "", that icon falls back to its Shortcut.
@@ -10,10 +10,12 @@ const apps = [
   { name: "ChatGPT",  url: "chatgpt://",      shortcut: "Open ChatGPT",  id: 6448311069, fallback: "bubble.left.fill" },
   { name: "Gemini",   url: "googlegemini://", shortcut: "Open Gemini",   id: 6477489729, fallback: "sparkles" },
   { name: "Claude",   url: "claude://",       shortcut: "Open Claude",   id: 6473753684, fallback: "asterisk" },
+  { name: "OpenBot.run", url: "openbot://", shortcut: "Open OpenBot", id: 6807024266, fallback: "cpu.fill" },
 ];
 
-const TILE = 48;
-const RADIUS = 12;
+const TILE = 36;
+const RADIUS = 9;
+const SYMBOL = 17;
 
 function tapURL(app) {
   if (app.url) return app.url;
@@ -68,7 +70,7 @@ async function loadIcon(app) {
 }
 
 const widget = new ListWidget();
-widget.setPadding(12, 10, 12, 10);
+widget.setPadding(12, 8, 12, 8);
 
 const background = new LinearGradient();
 background.colors = [new Color("1B1A20"), new Color("0A0A0D")];
@@ -83,7 +85,7 @@ const icons = await Promise.all(apps.map(loadIcon));
 const header = widget.addStack();
 header.layoutHorizontally();
 header.centerAlignContent();
-header.setPadding(0, 6, 0, 6);
+header.setPadding(0, 8, 0, 8);
 
 const glow = header.addStack();
 glow.size = new Size(12, 12);
@@ -127,7 +129,7 @@ apps.forEach((app, index) => {
   if (!icon) tile.addSpacer();
 
   const image = tile.addImage(icon || SFSymbol.named(app.fallback).image);
-  image.imageSize = icon ? new Size(TILE, TILE) : new Size(23, 23);
+  image.imageSize = icon ? new Size(TILE, TILE) : new Size(SYMBOL, SYMBOL);
   image.cornerRadius = RADIUS;
 
   if (!icon) {
