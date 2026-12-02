@@ -4,7 +4,7 @@ Home screen widgets for [Scriptable](https://scriptable.app) on iOS.
 
 | Script | Widget size | What it shows |
 | --- | --- | --- |
-| `AI-Launcher.js` | Medium (also Small, Large) | "Agent Hub" with a green online dot, and Grok Bot, Muse, ChatGPT, Gemini, Claude and OpenBot.run on wide tiles that fill the widget in two rows of three |
+| `AI-Launcher.js` | Medium (also Small, Large) | "Agent Hub" with a green online dot, and Grok Bot, Muse, ChatGPT, Gemini, and Claude on wide tiles that fill the widget in two balanced rows (2 + 3) |
 | `Weather-Calendar.js` | Medium | Current weather and the month calendar with event dots |
 | `Weather-Radar.js` | Large | RainViewer radar centered on your location, with state outlines and your location name |
 | `Reminders.js` | Medium | Your next open reminders, overdue first, with due dates and an open count |

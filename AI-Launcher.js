@@ -1,5 +1,5 @@
 // Scriptable widget (small, medium, large): "Agent Hub" title with a green
-// online dot, and six app launchers on wide tiles filling two rows of three.
+// online dot, and five app launchers on wide tiles filling two balanced rows (2 + 3).
 // Run once inside Scriptable to download the official App Store icons.
 // Each tile opens its app directly via URL scheme.
 // If an app's url is "", that tile falls back to its Shortcut.
@@ -10,11 +10,17 @@ const apps = [
   { name: "ChatGPT",  url: "chatgpt://",      shortcut: "Open ChatGPT",  id: 6448311069, fallback: "bubble.left.fill" },
   { name: "Gemini",   url: "googlegemini://", shortcut: "Open Gemini",   id: 6477489729, fallback: "sparkles" },
   { name: "Claude",   url: "claude://",       shortcut: "Open Claude",   id: 6473753684, fallback: "asterisk" },
-  { name: "OpenBot.run", url: "openbot://", shortcut: "Open OpenBot", id: 6807024266, fallback: "cpu.fill" },
 ];
 
-const PER_ROW = 3;
-const ROWS = Math.ceil(apps.length / PER_ROW);
+const MAX_COLS = 3;
+const ROWS = Math.max(1, Math.ceil(apps.length / MAX_COLS));
+const basePerRow = Math.floor(apps.length / ROWS);
+const extraRows = apps.length % ROWS;
+const ROW_COUNTS = Array.from(
+  { length: ROWS },
+  (_, r) => basePerRow + (r >= ROWS - extraRows ? 1 : 0)
+);
+const MAX_ROW_COLS = Math.max(1, ...ROW_COUNTS);
 
 const WIDGET_SIZES = {
   "430x932": { small: [170, 170], medium: [364, 170], large: [364, 382] },
@@ -59,13 +65,12 @@ const HEADER_GAP = isSmall ? 6 : 8;
 const contentW = widgetSize.width - PAD * 2;
 const contentH = widgetSize.height - PAD * 2;
 const gridH = contentH - HEADER_HEIGHT - HEADER_GAP;
-const tileW = Math.max(1, Math.floor((contentW - GAP * (PER_ROW - 1)) / PER_ROW));
+const minTileW = Math.max(1, Math.floor((contentW - GAP * (MAX_ROW_COLS - 1)) / MAX_ROW_COLS));
 const tileH = Math.max(1, Math.floor((gridH - GAP * (ROWS - 1)) / ROWS));
-const leftoverW = Math.max(0, contentW - (tileW * PER_ROW + GAP * (PER_ROW - 1)));
 const leftoverH = Math.max(0, gridH - (tileH * ROWS + GAP * (ROWS - 1)));
 const tileRadius = Math.min(12, tileH / 2);
 
-const iconSize = Math.round(Math.min(tileW, tileH) * 0.78);
+const iconSize = Math.round(Math.min(minTileW, tileH) * 0.78);
 const iconRadius = Math.round(iconSize * 0.225);
 const symbolSize = Math.round(iconSize * 0.55);
 
@@ -164,19 +169,23 @@ header.addSpacer();
 
 widget.addSpacer(HEADER_GAP);
 
-// Icons: two rows of three wide tiles filling the remaining space
+// Icons: two balanced rows (2 on top, 3 on bottom) of wide tiles filling the remaining space
+let offset = 0;
 for (let r = 0; r < ROWS; r++) {
+  const count = ROW_COUNTS[r];
   if (r > 0) widget.addSpacer(GAP);
   const rowH = tileH + (r < leftoverH ? 1 : 0);
+  const rowTileW = Math.max(1, Math.floor((contentW - GAP * (count - 1)) / count));
+  const rowLeftoverW = Math.max(0, contentW - (rowTileW * count + GAP * (count - 1)));
   const row = widget.addStack();
   row.size = new Size(contentW, rowH);
   row.layoutHorizontally();
   row.centerAlignContent();
 
-  apps.slice(r * PER_ROW, r * PER_ROW + PER_ROW).forEach((app, i) => {
+  apps.slice(offset, offset + count).forEach((app, i) => {
     if (i > 0) row.addSpacer(GAP);
-    const colW = tileW + (i < leftoverW ? 1 : 0);
-    const index = r * PER_ROW + i;
+    const colW = rowTileW + (i < rowLeftoverW ? 1 : 0);
+    const index = offset + i;
     const tile = row.addStack();
     tile.size = new Size(colW, rowH);
     tile.cornerRadius = tileRadius;
@@ -202,6 +211,8 @@ for (let r = 0; r < ROWS; r++) {
 
     tile.addSpacer();
   });
+
+  offset += count;
 }
 
 Script.setWidget(widget);
