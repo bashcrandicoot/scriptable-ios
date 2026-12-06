@@ -103,7 +103,6 @@ function newTile(row, w, h) {
   t.layoutVertically()
   t.size = new Size(w, h)
   t.cornerRadius = CONFIG.tileRadius
-  t.backgroundColor = new Color(CONFIG.tileHex)
   t.setPadding(6, 10, 6, 10)
   return t
 }

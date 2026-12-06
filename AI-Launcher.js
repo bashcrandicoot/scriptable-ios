@@ -112,7 +112,6 @@ apps.forEach((app, index) => {
   const tile = row.addStack();
   tile.size = new Size(TILE, TILE);
   tile.cornerRadius = RADIUS;
-  tile.backgroundColor = new Color("24232A");
   tile.setPadding(0, 0, 0, 0);
   tile.centerAlignContent();
   tile.url = tapURL(app);

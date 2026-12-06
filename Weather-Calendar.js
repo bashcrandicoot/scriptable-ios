@@ -65,7 +65,6 @@ async function buildWidget() {
   left.layoutHorizontally()
   left.size = new Size(0, TILE_H)
   left.cornerRadius = CONFIG.tileRadius
-  left.backgroundColor = new Color(CONFIG.tileHex)
   left.setPadding(12, 12, 12, 8)
   left.url = "weather://"
 
@@ -150,7 +149,6 @@ async function buildWidget() {
   const right = main.addStack()
   right.size = new Size(CAL_W + 20, TILE_H)
   right.cornerRadius = CONFIG.tileRadius
-  right.backgroundColor = new Color(CONFIG.tileHex)
   right.setPadding(10, 10, 10, 10)
   right.centerAlignContent()
   right.url = "calshow://"

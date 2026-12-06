@@ -172,7 +172,6 @@ function addNextUp(w, event, now) {
   const card = w.addStack()
   card.layoutHorizontally()
   card.centerAlignContent()
-  card.backgroundColor = new Color("#FFFFFF", 0.06)
   card.borderColor = new Color("#FFFFFF", 0.08)
   card.borderWidth = 1
   card.cornerRadius = 16

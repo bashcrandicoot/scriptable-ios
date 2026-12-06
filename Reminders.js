@@ -79,7 +79,6 @@ async function buildWidget() {
   const tile = w.addStack()
   tile.layoutVertically()
   tile.cornerRadius = CONFIG.tileRadius
-  tile.backgroundColor = new Color(CONFIG.tileHex)
   tile.setPadding(9, 12, 9, 12)
 
   if (error) {

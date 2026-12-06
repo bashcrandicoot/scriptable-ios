@@ -70,7 +70,6 @@ async function buildWidget() {
   head.layoutHorizontally()
   head.centerAlignContent()
   head.cornerRadius = CONFIG.tileRadius
-  head.backgroundColor = new Color(CONFIG.tileHex, CONFIG.tileAlpha)
   head.setPadding(9, 12, 9, 12)
 
   const glow = head.addStack()
@@ -125,7 +124,6 @@ async function buildWidget() {
   foot.layoutHorizontally()
   foot.centerAlignContent()
   foot.cornerRadius = CONFIG.tileRadius
-  foot.backgroundColor = new Color(CONFIG.tileHex, CONFIG.tileAlpha)
   foot.setPadding(7, 12, 7, 12)
 
   const clock = new DateFormatter()
