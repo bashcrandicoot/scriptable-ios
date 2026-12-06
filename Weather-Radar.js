@@ -4,12 +4,14 @@
 
 /*
   MINIMAL WEATHER RADAR
-  Large widget for Scriptable, styled to match the AI Launcher.
+  Medium widget for Scriptable, the same wide size as Hub, Weather
+  Calendar, Reminders and AI Launcher.
 
-  Radar map centered on your location, with a location tile on top and
-  a scan time tile at the bottom. Built the same way as the radar
-  script that worked: RainViewer 256px radar tiles drawn on a dark
-  background with US state outlines (us-atlas), no separate base map.
+  RainViewer radar fills the whole widget as the background, with
+  location and scan time overlaid on top (no tiles). Built the same
+  way as the radar script that worked: RainViewer 256px radar tiles
+  drawn on a dark base with US state outlines (us-atlas), no
+  separate base map.
 
   Radar:  RainViewer (free, no API key, max zoom 7)
   Lines:  us-atlas state outlines via jsDelivr (downloaded once, then saved)
@@ -18,9 +20,6 @@
 // ---------------- CONFIG ----------------
 const CONFIG = {
   bgHex: "#1B1A20",           // map background
-  tileHex: "#24232A",
-  tileAlpha: 0.9,
-  tileRadius: 13,
   textHex: "#F2F0F6",
   lineHex: "#8A8796",         // state outline color
   zoom: 7,                    // 3 to 7 (7 is closest)
@@ -35,11 +34,14 @@ const CONFIG = {
 const TEXT = new Color(CONFIG.textHex)
 const dim = (a) => new Color(CONFIG.textHex, a)
 
-// Map canvas: fits between the top and bottom tiles of a large widget at 2x
+// Map canvas matches the widget family at 2x, so it stays sharp
+// without blowing the home-screen widget memory limit.
 const S = 2
-const WIDTH = 336 * S
-const HEIGHT = 280 * S
+const MAP = mapSize()
+const WIDTH = MAP.w * S
+const HEIGHT = MAP.h * S
 const TILE = 256
+const CACHE_VERSION = 2
 
 const fm = FileManager.local()
 const DIR = fm.joinPath(fm.documentsDirectory(), "minimal-weather-radar")
@@ -49,9 +51,33 @@ const ATLAS_CACHE = fm.joinPath(DIR, "us-states.json")
 
 // ---------------- ENTRY POINT ----------------
 const widget = await buildWidget()
-if (config.runsInApp) await widget.presentLarge()
+if (config.runsInApp) await widget.presentMedium()
 else Script.setWidget(widget)
 Script.complete()
+
+// ---------------- SIZE ----------------
+function mapSize() {
+  const family = config.widgetFamily
+  let sw = 390
+  try { sw = Math.min(Device.screenSize().width, Device.screenSize().height) } catch (e) {}
+  if (family === "large") {
+    if (sw >= 428) return { w: 364, h: 382 }
+    if (sw >= 414) return { w: 360, h: 379 }
+    if (sw >= 390) return { w: 338, h: 354 }
+    return { w: 329, h: 345 }
+  }
+  if (family === "small") {
+    if (sw >= 428) return { w: 170, h: 170 }
+    if (sw >= 414) return { w: 169, h: 169 }
+    if (sw >= 390) return { w: 158, h: 158 }
+    return { w: 155, h: 155 }
+  }
+  // Medium (default, including in-app preview)
+  if (sw >= 428) return { w: 364, h: 170 }
+  if (sw >= 414) return { w: 360, h: 169 }
+  if (sw >= 390) return { w: 338, h: 158 }
+  return { w: 329, h: 155 }
+}
 
 // ---------------- WIDGET ----------------
 async function buildWidget() {
@@ -60,17 +86,16 @@ async function buildWidget() {
   const radar = await loadRadar(place)
 
   const w = new ListWidget()
-  w.backgroundStyle = "transparent"
-  w.setPadding(12, 14, 12, 14)
+  w.setPadding(10, 12, 10, 12)
   w.url = "weather://"   // tap opens the Apple Weather app
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000)
+  if (radar) w.backgroundImage = radar.image
+  else w.backgroundColor = new Color(CONFIG.bgHex)
 
-  // Title tile: green "online" dot + Radar on the left, location on the right
+  // Overlay: green "online" dot + Radar on the left, location on the right
   const head = w.addStack()
   head.layoutHorizontally()
   head.centerAlignContent()
-  head.cornerRadius = CONFIG.tileRadius
-  head.setPadding(9, 12, 9, 12)
 
   const glow = head.addStack()
   glow.size = new Size(12, 12)
@@ -99,32 +124,22 @@ async function buildWidget() {
     pin.applyFont(Font.mediumSystemFont(11))
     const pi = head.addImage(pin.image)
     pi.imageSize = new Size(10, 10)
-    pi.tintColor = dim(0.7)
+    pi.tintColor = dim(0.85)
     head.addSpacer(5)
   }
 
   const name = head.addText((loc.name || "Current location").toUpperCase())
   name.font = Font.semiboldSystemFont(10)
-  name.textColor = dim(0.7)
+  name.textColor = dim(0.85)
   name.lineLimit = 1
   name.minimumScaleFactor = 0.7
 
-  if (radar) {
-    w.addSpacer(8)
-    const map = w.addImage(radar.image)
-    map.cornerRadius = CONFIG.tileRadius
-    map.centerAlignImage()
-    w.addSpacer(8)
-  } else {
-    w.addSpacer()
-  }
+  w.addSpacer()
 
-  // Scan time tile
+  // Scan time
   const foot = w.addStack()
   foot.layoutHorizontally()
   foot.centerAlignContent()
-  foot.cornerRadius = CONFIG.tileRadius
-  foot.setPadding(7, 12, 7, 12)
 
   const clock = new DateFormatter()
   clock.locale = Device.locale()
@@ -139,7 +154,7 @@ async function buildWidget() {
   }
   const when = foot.addText(status)
   when.font = Font.mediumSystemFont(10)
-  when.textColor = dim(0.55)
+  when.textColor = dim(0.8)
   when.lineLimit = 1
   when.minimumScaleFactor = 0.7
 
@@ -147,7 +162,7 @@ async function buildWidget() {
 
   const credit = foot.addText("Weather data by RainViewer")
   credit.font = Font.regularSystemFont(7.5)
-  credit.textColor = dim(0.4)
+  credit.textColor = dim(0.6)
   credit.lineLimit = 1
   credit.minimumScaleFactor = 0.7
 
@@ -217,6 +232,16 @@ function drawStateLines(canvas, atlas, world, left, top) {
   canvas.strokePath()
 }
 
+function drawScrims(canvas) {
+  const scrimH = Math.max(40 * S, Math.round(HEIGHT * 0.32))
+  for (let i = 0; i < scrimH; i++) {
+    const a = 0.62 * (1 - i / scrimH)
+    canvas.setFillColor(new Color(CONFIG.bgHex, a))
+    canvas.fillRect(new Rect(0, i, WIDTH, 1))
+    canvas.fillRect(new Rect(0, HEIGHT - 1 - i, WIDTH, 1))
+  }
+}
+
 async function radarImage(place, frame, host, atlas) {
   const w = WIDTH / S, h = HEIGHT / S
   const count = 2 ** place.zoom
@@ -238,8 +263,11 @@ async function radarImage(place, frame, host, atlas) {
   const images = await Promise.all(tiles.map(tile => request(tile.url).loadImage()))
   const canvas = new DrawContext()
   canvas.size = new Size(WIDTH, HEIGHT)
-  canvas.opaque = false
+  canvas.opaque = true
   canvas.respectScreenScale = false
+
+  canvas.setFillColor(new Color(CONFIG.bgHex))
+  canvas.fillRect(new Rect(0, 0, WIDTH, HEIGHT))
 
   tiles.forEach((tile, i) => {
     canvas.drawImageInRect(images[i], new Rect(tile.x * S, tile.y * S, TILE * S, TILE * S))
@@ -256,6 +284,8 @@ async function radarImage(place, frame, host, atlas) {
   canvas.strokeEllipse(new Rect(x - 6 * S, y - 6 * S, 12 * S, 12 * S))
   canvas.setFillColor(TEXT)
   canvas.fillEllipse(new Rect(x - 2 * S, y - 2 * S, 4 * S, 4 * S))
+
+  drawScrims(canvas)
   return canvas.getImage()
 }
 
@@ -268,6 +298,8 @@ async function loadRadar(place) {
   } catch (error) {
     console.log(error)
   }
+
+  const cacheFits = (entry) => entry && entry.png && entry.v === CACHE_VERSION && entry.w === WIDTH && entry.h === HEIGHT
 
   try {
     const [meta, atlas] = await Promise.all([
@@ -282,7 +314,7 @@ async function loadRadar(place) {
     }
 
     const hasOutlines = Boolean(atlas)
-    if (cached && cached.time === frame.time && cached.hasOutlines === hasOutlines && cached.transparent === true) {
+    if (cacheFits(cached) && cached.time === frame.time && cached.hasOutlines === hasOutlines) {
       const image = Image.fromData(Data.fromBase64String(cached.png))
       if (image) return { image, time: frame.time, cached: false }
     }
@@ -290,14 +322,21 @@ async function loadRadar(place) {
     const image = await radarImage(place, frame, meta.host, atlas)
     try {
       const png = Data.fromPNG(image).toBase64String()
-      fm.writeString(path, JSON.stringify({ time: frame.time, png, hasOutlines, transparent: true }))
+      fm.writeString(path, JSON.stringify({
+        v: CACHE_VERSION,
+        w: WIDTH,
+        h: HEIGHT,
+        time: frame.time,
+        png,
+        hasOutlines,
+      }))
     } catch (error) {
       console.log("Radar cache: " + error)
     }
     return { image, time: frame.time, cached: false }
   } catch (error) {
     console.log("Radar: " + error)
-    if (cached && cached.png) {
+    if (cacheFits(cached)) {
       const image = Image.fromData(Data.fromBase64String(cached.png))
       if (image) return { image, time: cached.time, cached: true }
     }

@@ -40,6 +40,6 @@ if (source) {
   t.textColor = new Color("#F2F0F6")
   t.font = Font.mediumSystemFont(12)
   Script.setWidget(w)
-  if (config.runsInApp) await w.presentLarge()
+  if (config.runsInApp) await w.presentMedium()
   Script.complete()
 }

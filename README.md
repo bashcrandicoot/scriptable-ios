@@ -8,7 +8,7 @@ Native transparent widget backgrounds require Scriptable 1.8.1+ and iOS/iPadOS 2
 | --- | --- | --- |
 | `AI-Launcher.js` | Medium | "Agent Hub" with a green online dot, and Grok Bot, Muse, ChatGPT, Gemini, and Claude icons in one row that open each app |
 | `Weather-Calendar.js` | Medium | Current weather and the month calendar with event dots |
-| `Weather-Radar.js` | Large | RainViewer radar centered on your location, with state outlines and your location name |
+| `Weather-Radar.js` | Medium | RainViewer radar filling the widget, with state outlines and your location and scan time overlaid |
 | `Reminders.js` | Medium | Your next open reminders, overdue first, with due dates and an open count |
 | `Daily-Pulse.js` | Large | Progress rings (day, tasks, battery), next event with a live countdown, and a 12-hour temperature curve. Design: [Figma](https://www.figma.com/design/mnzpp4k1jlRcurEIEkVcuP) |
 | `Hub.js` | Medium | Personal hub: battery, next sunset or sunrise, air quality and UV, and week and year progress |
@@ -20,7 +20,7 @@ Native transparent widget backgrounds require Scriptable 1.8.1+ and iOS/iPadOS 2
 2. Add a Scriptable widget, set **Script** to `Loader`, and set **Parameter** to the script name without `.js`:
    - `AI-Launcher` (medium)
    - `Weather-Calendar` (medium)
-   - `Weather-Radar` (large)
+   - `Weather-Radar` (medium)
    - `Reminders` (medium)
    - `Daily-Pulse` (large)
    - `Hub` (medium)
