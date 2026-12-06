@@ -8,7 +8,7 @@ Native transparent widget backgrounds require Scriptable 1.8.1+ and iOS/iPadOS 2
 | --- | --- | --- |
 | `AI-Launcher.js` | Medium | "Agent Hub" with a green online dot, and Grok Bot, Muse, ChatGPT, Gemini, and Claude icons in one row that open each app |
 | `Weather-Calendar.js` | Medium | Current weather and the month calendar with event dots |
-| `Weather-Radar.js` | Medium | RainViewer radar filling the widget, with state outlines and your location and scan time overlaid |
+| `Weather-Radar.js` | Medium | RainViewer radar filling the widget, with a dark CARTO basemap and your location and scan time overlaid |
 | `Reminders.js` | Medium | Your next open reminders, overdue first, with due dates and an open count |
 | `Daily-Pulse.js` | Large | Progress rings (day, tasks, battery), next event with a live countdown, and a 12-hour temperature curve. Design: [Figma](https://www.figma.com/design/mnzpp4k1jlRcurEIEkVcuP) |
 | `Hub.js` | Medium | Personal hub: battery, next sunset or sunrise, air quality and UV, and week and year progress |
@@ -35,4 +35,4 @@ If you'd rather not use the Parameter field, the `loaders/` folder has a loader 
 ## Data sources
 
 - Weather: [Open-Meteo](https://open-meteo.com)
-- Radar: [RainViewer](https://www.rainviewer.com); state outlines from [us-atlas](https://github.com/topojson/us-atlas)
+- Radar: [RainViewer](https://www.rainviewer.com); basemap: [CARTO](https://carto.com/basemaps) dark_nolabels

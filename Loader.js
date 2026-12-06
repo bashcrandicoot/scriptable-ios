@@ -14,7 +14,7 @@ const FOLDER = ""                 // e.g. "widgets/" if the files are in a folde
 const DEFAULT = "Weather-Radar"   // used when you run it inside Scriptable
 
 const name = ((args.widgetParameter || DEFAULT) + "").trim().replace(/\.js$/, "")
-const url = "https://raw.githubusercontent.com/" + USER + "/" + REPO + "/" + BRANCH + "/" + FOLDER + encodeURIComponent(name) + ".js"
+const url = "https://raw.githubusercontent.com/" + USER + "/" + REPO + "/" + BRANCH + "/" + FOLDER + encodeURIComponent(name) + ".js?t=" + Date.now()
 
 const lfm = FileManager.local()
 const dir = lfm.joinPath(lfm.documentsDirectory(), "github-cache")
@@ -35,7 +35,19 @@ try {
 }
 
 if (source) {
-  await eval("(async () => {\n" + source + "\n})()")
+  try {
+    await eval("(async () => {\n" + source + "\n})()")
+  } catch (e) {
+    console.log("Script failed: " + e)
+    const w = new ListWidget()
+    w.backgroundColor = new Color("#1B1A20")
+    const t = w.addText("Couldn't run " + name + ".js")
+    t.textColor = new Color("#F2F0F6")
+    t.font = Font.mediumSystemFont(12)
+    Script.setWidget(w)
+    if (config.runsInApp) await w.presentSmall()
+    Script.complete()
+  }
 } else {
   const w = new ListWidget()
   w.backgroundStyle = "transparent"
