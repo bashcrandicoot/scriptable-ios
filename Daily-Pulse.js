@@ -23,13 +23,10 @@
 
 // ---------------- CONFIG ----------------
 const CONFIG = {
-  bgHex: "#0D0C11",
   textHex: "#F2F0F6",
   green: "#30D158",
   purple: "#8B7CFF",
   teal: "#40C8E0",
-  glowPurple: "#6D4CFF",
-  glowTeal: "#14B8A6",
   units: "fahrenheit",        // "fahrenheit" or "celsius"
   lookAheadHours: 36,         // how far ahead to look for the next event
   refreshMinutes: 15,
@@ -68,9 +65,8 @@ async function buildWidget() {
   const dayPct = (now - startOfDay(now)) / 86400000
 
   const w = new ListWidget()
+  w.backgroundStyle = "transparent"
   w.setPadding(16, 16, 14, 16)
-  w.backgroundColor = new Color(CONFIG.bgHex)
-  w.backgroundImage = drawGlows()
   w.url = "calshow://"
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000)
 
@@ -261,30 +257,6 @@ function addHourly(w, wx) {
 }
 
 // ---------------- DRAWING ----------------
-
-function drawGlows() {
-  const W = SIZE.w * S, H = SIZE.h * S
-  const ctx = new DrawContext()
-  ctx.size = new Size(W, H)
-  ctx.respectScreenScale = false
-  ctx.opaque = true
-  ctx.setFillColor(new Color(CONFIG.bgHex))
-  ctx.fillRect(new Rect(0, 0, W, H))
-  // Soft blurred blobs: many faint ellipses stacked from large to small
-  softBlob(ctx, W * 0.10, H * 0.02, W * 0.62, CONFIG.glowPurple, 0.42)
-  softBlob(ctx, W * 0.92, H * 0.95, W * 0.58, CONFIG.glowTeal, 0.30)
-  softBlob(ctx, W * 0.80, H * 0.02, W * 0.34, CONFIG.green, 0.12)
-  return ctx.getImage()
-}
-
-function softBlob(ctx, cx, cy, radius, hex, strength) {
-  const steps = 36
-  for (let i = 0; i < steps; i++) {
-    const r = radius * (1 - i / steps)
-    ctx.setFillColor(new Color(hex, strength / steps * 1.6))
-    ctx.fillEllipse(new Rect(cx - r, cy - r * 0.86, r * 2, r * 1.72))
-  }
-}
 
 function drawRings(size, rings) {
   const px = size * S

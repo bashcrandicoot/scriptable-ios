@@ -68,14 +68,8 @@ async function loadIcon(app) {
 }
 
 const widget = new ListWidget();
+widget.backgroundStyle = "transparent";
 widget.setPadding(12, 10, 12, 10);
-
-const background = new LinearGradient();
-background.colors = [new Color("1B1A20"), new Color("0A0A0D")];
-background.locations = [0, 1];
-background.startPoint = new Point(0, 0);
-background.endPoint = new Point(1, 1);
-widget.backgroundGradient = background;
 
 const icons = await Promise.all(apps.map(loadIcon));
 

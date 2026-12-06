@@ -35,10 +35,10 @@ const CONFIG = {
 const TEXT = new Color(CONFIG.textHex)
 const dim = (a) => new Color(CONFIG.textHex, a)
 
-// Map canvas: a large widget at 2x, iOS scales it to fill
+// Map canvas: fits between the top and bottom tiles of a large widget at 2x
 const S = 2
-const WIDTH = 364 * S
-const HEIGHT = 382 * S
+const WIDTH = 336 * S
+const HEIGHT = 280 * S
 const TILE = 256
 
 const fm = FileManager.local()
@@ -60,8 +60,7 @@ async function buildWidget() {
   const radar = await loadRadar(place)
 
   const w = new ListWidget()
-  w.backgroundColor = new Color(CONFIG.bgHex)
-  if (radar) w.backgroundImage = radar.image
+  w.backgroundStyle = "transparent"
   w.setPadding(12, 14, 12, 14)
   w.url = "weather://"   // tap opens the Apple Weather app
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000)
@@ -111,7 +110,15 @@ async function buildWidget() {
   name.lineLimit = 1
   name.minimumScaleFactor = 0.7
 
-  w.addSpacer()
+  if (radar) {
+    w.addSpacer(8)
+    const map = w.addImage(radar.image)
+    map.cornerRadius = CONFIG.tileRadius
+    map.centerAlignImage()
+    w.addSpacer(8)
+  } else {
+    w.addSpacer()
+  }
 
   // Scan time tile
   const foot = w.addStack()
@@ -233,10 +240,8 @@ async function radarImage(place, frame, host, atlas) {
   const images = await Promise.all(tiles.map(tile => request(tile.url).loadImage()))
   const canvas = new DrawContext()
   canvas.size = new Size(WIDTH, HEIGHT)
-  canvas.opaque = true
+  canvas.opaque = false
   canvas.respectScreenScale = false
-  canvas.setFillColor(new Color(CONFIG.bgHex))
-  canvas.fillRect(new Rect(0, 0, WIDTH, HEIGHT))
 
   tiles.forEach((tile, i) => {
     canvas.drawImageInRect(images[i], new Rect(tile.x * S, tile.y * S, TILE * S, TILE * S))
@@ -279,7 +284,7 @@ async function loadRadar(place) {
     }
 
     const hasOutlines = Boolean(atlas)
-    if (cached && cached.time === frame.time && cached.hasOutlines === hasOutlines) {
+    if (cached && cached.time === frame.time && cached.hasOutlines === hasOutlines && cached.transparent === true) {
       const image = Image.fromData(Data.fromBase64String(cached.png))
       if (image) return { image, time: frame.time, cached: false }
     }
@@ -287,7 +292,7 @@ async function loadRadar(place) {
     const image = await radarImage(place, frame, meta.host, atlas)
     try {
       const png = Data.fromPNG(image).toBase64String()
-      fm.writeString(path, JSON.stringify({ time: frame.time, png, hasOutlines }))
+      fm.writeString(path, JSON.stringify({ time: frame.time, png, hasOutlines, transparent: true }))
     } catch (error) {
       console.log("Radar cache: " + error)
     }

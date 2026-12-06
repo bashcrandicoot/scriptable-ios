@@ -38,7 +38,7 @@ if (source) {
   await eval("(async () => {\n" + source + "\n})()")
 } else {
   const w = new ListWidget()
-  w.backgroundColor = new Color("#1B1A20")
+  w.backgroundStyle = "transparent"
   const t = w.addText("Couldn't load " + name + ".js from GitHub")
   t.textColor = new Color("#F2F0F6")
   t.font = Font.mediumSystemFont(12)

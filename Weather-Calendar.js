@@ -15,8 +15,6 @@
 
 // ---------------- CONFIG ----------------
 const CONFIG = {
-  bgTopHex: "#1B1A20",
-  bgBottomHex: "#0A0A0D",
   tileHex: "#24232A",
   tileRadius: 13,
   textHex: "#F2F0F6",
@@ -51,16 +49,10 @@ async function buildWidget() {
   const [weather, eventDays] = await Promise.all([getWeather(), getEventDays(now)])
 
   const w = new ListWidget()
+  w.backgroundStyle = "transparent"
   w.setPadding(12, 14, 12, 14)
   w.url = "calshow://"
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000)
-
-  const bg = new LinearGradient()
-  bg.colors = [new Color(CONFIG.bgTopHex), new Color(CONFIG.bgBottomHex)]
-  bg.locations = [0, 1]
-  bg.startPoint = new Point(0, 0)
-  bg.endPoint = new Point(1, 1)
-  w.backgroundGradient = bg
 
   const TILE_H = 134
 

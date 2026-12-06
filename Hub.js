@@ -19,8 +19,6 @@
 
 // ---------------- CONFIG ----------------
 const CONFIG = {
-  bgTopHex: "#1B1A20",
-  bgBottomHex: "#0A0A0D",
   tileHex: "#24232A",
   tileRadius: 13,
   textHex: "#F2F0F6",
@@ -58,14 +56,9 @@ async function buildWidget() {
   const [sun, air] = await Promise.all([getSun(loc), getAir(loc)])
 
   const w = new ListWidget()
+  w.backgroundStyle = "transparent"
   w.setPadding(12, 14, 12, 14)
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000)
-  const bg = new LinearGradient()
-  bg.colors = [new Color(CONFIG.bgTopHex), new Color(CONFIG.bgBottomHex)]
-  bg.locations = [0, 1]
-  bg.startPoint = new Point(0, 0)
-  bg.endPoint = new Point(1, 1)
-  w.backgroundGradient = bg
 
   // Header
   const header = w.addStack()

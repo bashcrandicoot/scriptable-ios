@@ -2,6 +2,8 @@
 
 Home screen widgets for [Scriptable](https://scriptable.app) on iOS.
 
+Native transparent widget backgrounds require Scriptable 1.8.1+ and iOS/iPadOS 27.2+.
+
 | Script | Widget size | What it shows |
 | --- | --- | --- |
 | `AI-Launcher.js` | Medium | "Agent Hub" with a green online dot, and Grok Bot, Muse, ChatGPT, Gemini, and Claude icons in one row that open each app |
