@@ -8,15 +8,15 @@
   Calendar, Reminders and AI Launcher.
 
   RainViewer radar fills the whole widget as the background, with
-  location and scan time overlaid on top (no tiles). A dark CARTO
-  basemap sits under the radar tiles (no state-outline parsing).
+  location and scan time overlaid on top (no tiles). Same approach
+  as the original working build: RainViewer 256px tiles drawn on a
+  dark background, no separate base map and no API key.
 
   On the home screen the map is drawn at 1x with at most a few 256px
   tiles, so it stays under the iOS widget memory limit. In the app
   it is drawn at 2x for a sharper preview.
 
   Radar:  RainViewer (free, no API key, max zoom 7)
-  Base:   CARTO dark_nolabels
 */
 
 // ---------------- CONFIG ----------------
@@ -44,7 +44,7 @@ const MAP = mapSize()
 const WIDTH = MAP.w * S
 const HEIGHT = MAP.h * S
 const TILE = 256
-const CACHE_VERSION = 3
+const CACHE_VERSION = 4
 
 const fm = FileManager.local()
 const DIR = fm.joinPath(fm.documentsDirectory(), "minimal-weather-radar")
@@ -192,7 +192,7 @@ function renderWidget(loc, radar, error) {
 
   foot.addSpacer()
 
-  const credit = foot.addText("RainViewer · CARTO")
+  const credit = foot.addText("Weather data by RainViewer")
   credit.font = Font.regularSystemFont(7.5)
   credit.textColor = dim(0.6)
   credit.lineLimit = 1
@@ -240,20 +240,15 @@ async function radarImage(place, frame, host) {
     for (let x = Math.floor(left / TILE); x <= Math.floor((left + w - 1) / TILE); x++) {
       const wrapX = (x % count + count) % count
       tiles.push({
-        base: "https://a.basemaps.cartocdn.com/dark_nolabels/" + place.zoom + "/" + wrapX + "/" + y + ".png",
-        radar: host + frame.path + "/256/" + place.zoom + "/" + wrapX + "/" + y + "/2/1_1.png",
+        url: host + frame.path + "/256/" + place.zoom + "/" + wrapX + "/" + y + "/2/1_1.png",
         x: x * TILE - left,
         y: y * TILE - top,
       })
     }
   }
 
-  const packed = await Promise.all(tiles.map(async (tile) => {
-    let base = null
-    let radar = null
-    try { base = await request(tile.base).loadImage() } catch (e) {}
-    try { radar = await request(tile.radar).loadImage() } catch (e) {}
-    return { base, radar, x: tile.x, y: tile.y }
+  const images = await Promise.all(tiles.map(async (tile) => {
+    try { return await request(tile.url).loadImage() } catch (e) { return null }
   }))
 
   const canvas = new DrawContext()
@@ -263,18 +258,14 @@ async function radarImage(place, frame, host) {
   canvas.setFillColor(new Color(CONFIG.bgHex))
   canvas.fillRect(new Rect(0, 0, WIDTH, HEIGHT))
 
-  for (const tile of packed) {
-    if (tile.base) canvas.drawImageInRect(tile.base, new Rect(tile.x * S, tile.y * S, TILE * S, TILE * S))
-  }
   let drewRadar = false
-  for (const tile of packed) {
-    if (tile.radar) {
-      canvas.drawImageInRect(tile.radar, new Rect(tile.x * S, tile.y * S, TILE * S, TILE * S))
+  tiles.forEach((tile, i) => {
+    if (images[i]) {
+      canvas.drawImageInRect(images[i], new Rect(tile.x * S, tile.y * S, TILE * S, TILE * S))
       drewRadar = true
     }
-    tile.base = null
-    tile.radar = null
-  }
+    images[i] = null
+  })
 
   if (!drewRadar) throw new Error("No radar tiles")
 
